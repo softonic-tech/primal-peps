@@ -14,6 +14,7 @@ import Shop from './components/Shop'
 import Science from './components/Science'
 import Shipping from './components/Shipping'
 import BlackFridaySale from './components/BlackFridaySale'
+import BogoSale from './components/BogoSale'
 import TikTokReward from './components/TikTokReward'
 import Points from './components/Points'
 import Testimonials from './components/Testimonials'
@@ -122,6 +123,7 @@ function HomePage() {
       <Nav announceVisible={announceVisible} />
       <Hero />
       <BlackFridaySale />
+      <BogoSale />
       <Marquee />
       <Spotlight />
       <Shop />

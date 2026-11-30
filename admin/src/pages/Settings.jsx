@@ -159,9 +159,23 @@ export default function Settings() {
         if (/halloween/i.test(saleLabel)) saleLabel = 'Black Friday sale'
         let saleImage = (form.promo.saleImage || '').trim()
         if (/halloween/i.test(saleImage)) saleImage = ''
+        let bogoCode =
+          (form.promo.bogoCode || '').trim().toUpperCase() || 'BOGO'
+        if (
+          bogoCode === saleCode ||
+          bogoCode === 'HALLOWEEN30' ||
+          bogoCode === 'BLACKFRIDAY30'
+        ) {
+          bogoCode = 'BOGO'
+        }
+        const bogoLabel =
+          (form.promo.bogoLabel || '').trim() || 'Buy 1 Get 1 Free'
+        const bogoImage =
+          (form.promo.bogoImage || '').trim() || '/bogo-sale.jpg'
         const tiktokCodes = normalizeTikTokCodes({
           tiktokCodes: form.promo.tiktokCodes,
           saleCode,
+          bogoCode,
         })
         const primary = tiktokCodes[0] || {
           code: 'TIKTOK50',
@@ -178,6 +192,10 @@ export default function Settings() {
           ),
           saleLabel,
           saleImage,
+          bogoEnabled: form.promo.bogoEnabled !== false,
+          bogoCode,
+          bogoLabel,
+          bogoImage,
           tiktokCodes,
           tiktokCode: primary.code,
           tiktokPercent: primary.percent,
@@ -373,8 +391,8 @@ export default function Settings() {
           <section className="panel">
             <h2>Promo & shipping</h2>
             <p className="panel-help">
-              Welcome offer, storewide sale (Black Friday), TikTok UGC codes,
-              and free-shipping threshold used on the storefront.
+              Welcome offer, storewide 30% sale, Buy 1 Get 1 Free (can’t stack
+              with 30%), TikTok UGC codes, and free-shipping threshold.
             </p>
             <div className="form-grid">
               <Field label="Welcome promo code">
@@ -398,11 +416,10 @@ export default function Settings() {
               <div className="span-2">
                 <div className="tiktok-codes-head">
                   <div>
-                    <strong>Storewide sale (Black Friday)</strong>
+                    <strong>Storewide sale (30% / Black Friday)</strong>
                     <p className="panel-help" style={{ margin: '6px 0 0' }}>
-                      Public storewide code — no TikTok approval. One use per
-                      customer email. Optional banner image path; leave blank
-                      for the built-in Black Friday layout.
+                      Public % off code — no TikTok approval. One use per
+                      email. Cannot stack with Buy 1 Get 1 Free.
                     </p>
                   </div>
                   <label className="settings-field" style={{ minWidth: 140 }}>
@@ -473,11 +490,72 @@ export default function Settings() {
               <div className="span-2">
                 <div className="tiktok-codes-head">
                   <div>
+                    <strong>Buy 1 Get 1 Free</strong>
+                    <p className="panel-help" style={{ margin: '6px 0 0' }}>
+                      Mix-and-match: for every 2 vials the cheapest is free.
+                      One use per email. Cannot stack with the 30% sale code.
+                    </p>
+                  </div>
+                  <label className="settings-field" style={{ minWidth: 140 }}>
+                    <span>Enabled</span>
+                    <select
+                      value={form.promo.bogoEnabled === false ? 'off' : 'on'}
+                      onChange={(e) =>
+                        patch(
+                          'promo',
+                          'bogoEnabled',
+                          e.target.value === 'on',
+                        )
+                      }
+                    >
+                      <option value="on">On</option>
+                      <option value="off">Off</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="tiktok-codes-list">
+                  <div className="tiktok-code-row">
+                    <label className="settings-field">
+                      <span>Label</span>
+                      <input
+                        value={form.promo.bogoLabel || ''}
+                        onChange={(e) =>
+                          patch('promo', 'bogoLabel', e.target.value)
+                        }
+                        placeholder="Buy 1 Get 1 Free"
+                      />
+                    </label>
+                    <label className="settings-field">
+                      <span>Code</span>
+                      <input
+                        value={form.promo.bogoCode || ''}
+                        onChange={(e) =>
+                          patch('promo', 'bogoCode', e.target.value)
+                        }
+                        placeholder="BOGO"
+                      />
+                    </label>
+                    <label className="settings-field">
+                      <span>Banner image path</span>
+                      <input
+                        value={form.promo.bogoImage || ''}
+                        onChange={(e) =>
+                          patch('promo', 'bogoImage', e.target.value)
+                        }
+                        placeholder="/bogo-sale.jpg"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div className="span-2">
+                <div className="tiktok-codes-head">
+                  <div>
                     <strong>TikTok redeem codes</strong>
                     <p className="panel-help" style={{ margin: '6px 0 0' }}>
                       Customers need email approval under TikTok Rewards, then
                       enter one of these codes at checkout. Seasonal storewide
-                      sales belong in the section above — not here.
+                      sales belong in the sections above — not here.
                     </p>
                   </div>
                   <div className="tiktok-codes-actions">
