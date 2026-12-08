@@ -152,11 +152,15 @@ export default function Settings() {
       },
       promo: (() => {
         let saleCode =
-          (form.promo.saleCode || '').trim().toUpperCase() || 'BLACKFRIDAY30'
-        if (saleCode === 'HALLOWEEN30') saleCode = 'BLACKFRIDAY30'
+          (form.promo.saleCode || '').trim().toUpperCase() || 'EOY30'
+        if (saleCode === 'HALLOWEEN30' || saleCode === 'BLACKFRIDAY30') {
+          saleCode = 'EOY30'
+        }
         let saleLabel =
-          (form.promo.saleLabel || '').trim() || 'Black Friday sale'
-        if (/halloween/i.test(saleLabel)) saleLabel = 'Black Friday sale'
+          (form.promo.saleLabel || '').trim() || 'End of Year Christmas sale'
+        if (/halloween|black\s*friday/i.test(saleLabel)) {
+          saleLabel = 'End of Year Christmas sale'
+        }
         let saleImage = (form.promo.saleImage || '').trim()
         if (/halloween/i.test(saleImage)) saleImage = ''
         let bogoCode =
@@ -164,7 +168,8 @@ export default function Settings() {
         if (
           bogoCode === saleCode ||
           bogoCode === 'HALLOWEEN30' ||
-          bogoCode === 'BLACKFRIDAY30'
+          bogoCode === 'BLACKFRIDAY30' ||
+          bogoCode === 'EOY30'
         ) {
           bogoCode = 'BOGO'
         }
@@ -416,7 +421,7 @@ export default function Settings() {
               <div className="span-2">
                 <div className="tiktok-codes-head">
                   <div>
-                    <strong>Storewide sale (30% / Black Friday)</strong>
+                    <strong>Storewide sale (EOY Christmas 30%)</strong>
                     <p className="panel-help" style={{ margin: '6px 0 0' }}>
                       Public % off code — no TikTok approval. One use per
                       email. Cannot stack with Buy 1 Get 1 Free.
@@ -448,7 +453,7 @@ export default function Settings() {
                         onChange={(e) =>
                           patch('promo', 'saleLabel', e.target.value)
                         }
-                        placeholder="Black Friday sale"
+                        placeholder="End of Year Christmas sale"
                       />
                     </label>
                     <label className="settings-field">
@@ -458,7 +463,7 @@ export default function Settings() {
                         onChange={(e) =>
                           patch('promo', 'saleCode', e.target.value)
                         }
-                        placeholder="BLACKFRIDAY30"
+                        placeholder="EOY30"
                       />
                     </label>
                     <label className="settings-field">
